@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Translate</title>
+<style>
+:root{--bg:#fff;--text:#1f1f1f;--muted:#444746;--blue:#0b57d0;--tab:#d3e3fd;--line:#c4c7c5;--out:#f0f4f9;--hover:rgba(31,31,31,.08);--pill:#dadce0;--ph:#5f6368}
+:root[data-theme=dark]{--bg:#131314;--text:#e3e3e3;--muted:#c4c7c5;--blue:#a8c7fa;--tab:#004a77;--line:#444746;--out:#1e1f20;--hover:rgba(227,227,227,.1);--pill:#444746;--ph:#9aa0a6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Google Sans",Roboto,Arial,sans-serif}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ib{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.ib:hover{background:var(--hover)}
+.ib.sm{width:40px;height:40px}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+textarea:focus,textarea:focus-visible{outline:0!important;box-shadow:none}
+header{display:flex;align-items:center;height:60px;padding:0 16px 0 20px;gap:8px}
+.logo{display:flex;align-items:center;font-size:22px;margin-left:8px;letter-spacing:-.2px;user-select:none}
+.logo .g{color:#5f6368;margin-left:6px}
+.sp{flex:1}
+.avatar{width:42px;height:42px;border-radius:50%;margin-left:8px;background:conic-gradient(#4285f4,#34a853,#fbbc05,#ea4335,#4285f4);display:flex;align-items:center;justify-content:center}
+.avatar i{width:36px;height:36px;border-radius:50%;background:#e8c4d8;border:2px solid var(--bg);display:block;position:relative;overflow:hidden}
+.avatar i:after{content:"";position:absolute;left:11px;top:6px;width:10px;height:10px;border-radius:50%;background:#7a5c6e;box-shadow:0 14px 0 6px #7a5c6e}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.tabs{display:flex;gap:8px;margin-top:17px}
+.tab{height:36px;padding:0 16px 0 12px;border:1px solid var(--pill);border-radius:18px;display:flex;align-items:center;gap:8px;color:var(--blue);font-size:14px;font-weight:500}
+.tab svg{width:20px;height:20px}
+.tab.on{background:var(--tab);border-color:var(--tab)}
+.langs{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;margin-top:16px;position:relative;height:48px}
+.row{display:flex;align-items:stretch;overflow:hidden}
+.row.r{padding-left:28px}
+.chip{padding:0 16px;font-size:14px;font-weight:500;letter-spacing:.25px;color:var(--muted);display:flex;align-items:center;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:0}
+.chip:hover{background:var(--hover)}
+.chip.on{color:var(--blue);border-bottom-color:var(--blue)}
+.chev{width:48px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.swap{position:absolute;left:50%;top:0;transform:translateX(-50%);height:48px;width:48px;border-radius:50%;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.swap:hover{background:var(--hover)}
+.swap[disabled]{opacity:.38;cursor:default;background:none}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pane{min-height:166px;border-radius:16px;display:flex;flex-direction:column;padding:12px 8px 8px 16px;position:relative}
+.pane.in{border:1px solid var(--line)}
+.pane.outp{background:var(--out)}
+textarea,.out{flex:1;width:100%;border:0;background:transparent;resize:none;outline:0;color:var(--text);font:400 24px/1.4 "Google Sans",Roboto,Arial,sans-serif;padding:0 36px 0 0;min-height:96px;overflow:hidden}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:8px}
+.out.ph{color:var(--ph)}
+.out.solve{font-size:17px;line-height:1.65}
+.out.err{font-size:16px;color:#d93025}
+textarea::placeholder{color:var(--ph)}
+.bot{display:flex;align-items:center;height:48px;color:var(--muted)}
+.bot .sp{flex:1}
+.x{position:absolute;top:8px;right:8px}
+.kb{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;font-weight:700}
+.kb svg{width:18px;height:18px}
+.hid{visibility:hidden}
+.count{font-size:12px;color:var(--ph);padding-right:12px}
+.fb{text-align:right;font-size:12px;font-style:italic;margin-top:8px;padding-right:0}
+.fb button{font-style:italic;font-size:12px;color:var(--muted)}
+.quick{display:flex;justify-content:center;gap:62px;margin-top:64px}
+.q{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;color:var(--muted);width:72px}
+.q .c{width:72px;height:72px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.q:hover .c,.q.on .c{background:var(--hover)}
+.q svg{width:28px;height:28px}
+#list{max-width:640px;margin:28px auto 60px}
+.li{display:block;width:100%;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);border-radius:8px}
+.li:hover{background:var(--hover)}
+.li small{color:var(--ph);display:block;font-size:12px}
+.li b{font-weight:400;font-size:16px}
+.empty{text-align:center;color:var(--ph);font-size:14px}
+#menu{position:fixed;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:8px;display:none;grid-template-columns:repeat(2,1fr);max-height:70vh;overflow:auto;min-width:360px}
+#menu.open{display:grid}
+#menu button{text-align:left;padding:10px 14px;border-radius:8px;font-size:14px}
+#menu button:hover{background:var(--hover)}
+#menu button.on{color:var(--blue)}
+#toast{position:fixed;left:24px;bottom:24px;background:#303030;color:#fff;padding:14px 20px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none}
+#toast.show{opacity:1}
+@media(max-width:800px){.panes{grid-template-columns:1fr}.langs{grid-template-columns:1fr}.swap,.langs .row.r{display:none}.quick{gap:32px}#menu{min-width:0;width:calc(100vw - 32px);left:16px!important}}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" data-t="Menu" aria-label="Main menu"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+  <div class="logo"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span><span class="g">Translate</span></div>
+  <div class="sp"></div>
+  <button class="ib" id="theme" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg></button>
+  <button class="ib" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+  <button class="ib" data-t="Google apps" aria-label="Google apps"><svg viewBox="0 0 24 24"><path d="M6 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 12c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0-6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM16 6c0 1.1.9 2 2 2s2-.9 2-2-.9-2-2-2-2 .9-2 2zm-4 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg></button>
+  <div class="avatar"><i></i></div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on"><svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>Text</button>
+    <button class="tab" data-t="Image translation isn't included in this version"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4.86 8.86l-3 3.87L9 13.14 6 17h12l-3.86-5.14z"/></svg>Images</button>
+    <button class="tab" data-t="Document translation isn't included in this version"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>Documents</button>
+    <button class="tab" data-t="Website translation isn't included in this version"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V9h16v9zm0-11H4V6h16v1z"/></svg>Websites</button>
+  </div>
+
+  <div class="langs">
+    <div class="row" id="srcRow"></div>
+    <button class="swap" id="swap" aria-label="Swap languages"><svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg></button>
+    <div class="row r" id="dstRow"></div>
+  </div>
+
+  <div class="panes">
+    <div class="pane in">
+      <textarea id="src" maxlength="1000" spellcheck="false" aria-label="Source text"></textarea>
+      <button class="ib sm x hid" id="clear" aria-label="Clear source text"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+      <div class="bot">
+        <button class="ib sm" id="mic" aria-label="Translate by voice"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg></button>
+        <button class="ib sm hid" id="listenSrc" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></button>
+        <div class="sp"></div>
+        <span class="count" id="count"></span>
+        <div class="kb"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>Y&#1085;</div>
+      </div>
+    </div>
+    <div class="pane outp">
+      <div class="out ph" id="out" aria-live="polite">Translation</div>
+      <div class="bot hid" id="outBar">
+        <button class="ib sm" id="listenDst" aria-label="Listen to translation"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>
+        <button class="ib sm" id="copy" aria-label="Copy translation"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
+        <div class="sp"></div>
+        <button class="ib sm" id="star" aria-label="Save translation"><svg viewBox="0 0 24 24" id="starIcon"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="fb"><button data-t="Thanks for the thought! Feedback isn't wired up in this project">Send feedback</button></div>
+
+  <div class="quick">
+    <button class="q" id="qHist"><span class="c"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>History</button>
+    <button class="q" id="qSaved"><span class="c"><svg viewBox="0 0 24 24"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg></span>Saved</button>
+  </div>
+  <div id="list"></div>
+</div>
+
+<div id="menu" role="menu"></div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LANGS={auto:"Detect language",en:"English",uk:"Ukrainian",es:"Spanish","pt-PT":"Portuguese (Portugal)",ja:"Japanese",pl:"Polish",fr:"French",de:"German",it:"Italian",ru:"Russian","zh-CN":"Chinese (Simplified)",ko:"Korean",ar:"Arabic",tr:"Turkish",hi:"Hindi",nl:"Dutch",cs:"Czech",ro:"Romanian",sv:"Swedish",solve:"Ma"};
+const VOICE={en:"en-US",uk:"uk-UA",es:"es-ES","pt-PT":"pt-PT",ja:"ja-JP",pl:"pl-PL",fr:"fr-FR",de:"de-DE",it:"it-IT",ru:"ru-RU","zh-CN":"zh-CN",ko:"ko-KR",ar:"ar-SA",tr:"tr-TR",hi:"hi-IN",nl:"nl-NL",cs:"cs-CZ",ro:"ro-RO",sv:"sv-SE"};
+let hinted=false,detected="",src="en",dst="uk",srcList=["en","uk","es"],dstList=["uk","pt-PT","ja","solve"],timer,ctrl,cache={},translated="",view="";
+let store={history:[],saved:[]};
+try{store=JSON.parse(localStorage.getItem("gt")||"")||store}catch(e){}
+const persist=()=>{try{localStorage.setItem("gt",JSON.stringify(store))}catch(e){}};
+const SIDES={src:{row:"srcRow",list:()=>srcList,auto:true},dst:{row:"dstRow",list:()=>dstList}};
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)toast(b.dataset.t);if(!e.target.closest("#menu,.chev"))$("menu").classList.remove("open")});
+
+function chips(side){
+  const s=SIDES[side],cur=side==="src"?src:dst,row=$(s.row);row.innerHTML="";
+  const codes=(s.auto?["auto"]:[]).concat(s.list());
+  codes.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===cur?" on":"");b.textContent=(c==="auto"&&src==="auto"&&detected)?(LANGS[detected]||detected)+" - Detected":LANGS[c];b.onclick=()=>pick(side,c);row.appendChild(b)});
+  const v=document.createElement("button");v.className="chev";v.setAttribute("aria-label","More languages");
+  v.innerHTML='<svg viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>';
+  v.onclick=()=>openMenu(side,v);row.appendChild(v);
+  $("swap").disabled=src==="auto"||dst==="solve";
+}
+function openMenu(side,anchor){
+  const m=$("menu"),cur=side==="src"?src:dst;m.innerHTML="";
+  Object.keys(LANGS).filter(c=>side==="src"?c!=="solve":c!=="auto").forEach(c=>{const b=document.createElement("button");b.textContent=LANGS[c];if(c===cur)b.className="on";b.onclick=()=>{m.classList.remove("open");pick(side,c)};m.appendChild(b)});
+  const r=anchor.getBoundingClientRect();m.style.top=r.bottom+4+"px";m.style.left=Math.max(8,Math.min(r.left-300,innerWidth-380))+"px";
+  setTimeout(()=>m.classList.add("open"),0);
+}
+function pick(side,c){
+  const prev=side==="src"?src:dst;
+  if(side==="src"){src=c;if(c!=="auto"&&!srcList.includes(c)){srcList.unshift(c);srcList.length=3}if(c===dst)dst=prev==="auto"?(c==="en"?"uk":"en"):prev}
+  else{dst=c;if(!dstList.includes(c)){dstList.unshift(c);dstList.length=4}if(c===src)src=prev}
+  if(src!=="auto"&&!srcList.includes(src)){srcList.unshift(src);srcList.length=3}
+  if(!dstList.includes(dst)){dstList.unshift(dst);dstList.length=4}
+  chips("src");chips("dst");run();
+}
+$("swap").onclick=()=>{
+  if(src==="auto"||dst==="solve")return;
+  const t=translated;[src,dst]=[dst,src];
+  if(!srcList.includes(src)){srcList.unshift(src);srcList.length=3}
+  if(!dstList.includes(dst)){dstList.unshift(dst);dstList.length=4}
+  if(t)$("src").value=t;grow();chips("src");chips("dst");run();
+};
+
+function show(text,cls){
+  const o=$("out"),err=cls==="err";o.textContent=text||"Translation";o.className="out"+(text?"":" ph")+(cls?" "+cls:"");
+  $("outBar").classList.toggle("hid",!text||err);
+  translated=text&&!err?text:"";updateStar();
+}
+function chunk(q){
+  const enc=new TextEncoder(),parts=q.split(/(?<=[.!?])\s+|\n+/).filter(Boolean),out=[];let cur="";
+  for(const p of parts){const n=cur?cur+" "+p:p;if(enc.encode(n).length>450&&cur){out.push(cur);cur=p}else cur=n}
+  if(cur)out.push(cur);return out;
+}
+// --- Translation APIs (both free, no key) ---
+// 1) Google's public web endpoint (best quality, auto-detect, long text). Unofficial, so it can change.
+// 2) MyMemory (official free API, ~5,000 chars/day) is used automatically if the first one fails.
+async function viaGoogle(q,sl,tl,signal){
+  const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl="+encodeURIComponent(sl)+"&tl="+encodeURIComponent(tl)+"&q="+encodeURIComponent(q),{signal});
+  if(!r.ok)throw new Error("Google endpoint HTTP "+r.status);
+  const d=await r.json();
+  const text=(d[0]||[]).filter(x=>x&&x[0]).map(x=>x[0]).join("");
+  if(!text)throw new Error("Empty response");
+  return{text,detected:d[2]};
+}
+async function viaMyMemory(q,sl,tl,signal){
+  const pair=(sl==="auto"?"Autodetect":sl)+"|"+tl;
+  const parts=await Promise.all(chunk(q).map(async c=>{
+    const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(c)+"&langpair="+pair,{signal});
+    const d=await r.json(),t=d.responseData&&d.responseData.translatedText;
+    if(Number(d.responseStatus)!==200||!t||/^MYMEMORY WARNING|^PLEASE SELECT/i.test(t))throw new Error(/WARNING/i.test(t||"")?"MyMemory daily limit reached":(d.responseDetails||"MyMemory failed"));
+    return t;
+  }));
+  return{text:parts.join(" ")};
+}
+// --- Exact arithmetic: "2/3" is handled as a fraction AND as a division, with no rounding errors ---
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a};
+const R=(n,d=1n)=>{if(d===0n)throw new Error("div0");if(d<0n){n=-n;d=-d}const g=gcd(n,d)||1n;return{n:n/g,d:d/g}};
+const parseNum=t=>{const[i,f=""]=t.split(".");return R(BigInt(i+f),10n**BigInt(f.length))};
+function exactEval(str){
+  const s=str.replace(/[=?\s]+$/,"").replace(/[\u00d7\u00b7]/g,"*").replace(/\u00f7/g,"/").replace(/[\u2212\u2013]/g,"-").replace(/\s+/g,"");
+  if(!/\d/.test(s)||!/^[\d+\-*\/^().]+$/.test(s))return null;
+  const tk=s.match(/\d+(?:\.\d+)?|[-+*\/^()]/g);
+  if(!tk||tk.join("")!==s)return null;
+  let i=0;const peek=()=>tk[i],next=()=>tk[i++];
+  const add=(a,b)=>R(a.n*b.d+b.n*a.d,a.d*b.d),mul=(a,b)=>R(a.n*b.n,a.d*b.d),neg=a=>({n:-a.n,d:a.d});
+  function expr(){let v=term();while(peek()==="+"||peek()==="-"){const o=next(),r=term();v=o==="+"?add(v,r):add(v,neg(r))}return v}
+  function term(){let v=unary();while(peek()==="*"||peek()==="/"){const o=next(),r=unary();v=o==="*"?mul(v,r):R(v.n*r.d,v.d*r.n)}return v}
+  function unary(){if(peek()==="-"){next();return neg(unary())}if(peek()==="+"){next();return unary()}return pow()}
+  function pow(){const b=atom();if(peek()==="^"){next();const e=unary();if(e.d!==1n||e.n>50n||e.n<-50n)throw new Error("exp");let r=R(1n);const k=e.n<0n?-e.n:e.n;for(let j=0n;j<k;j++)r=mul(r,b);return e.n<0n?R(r.d,r.n):r}return b}
+  function atom(){const t=next();if(t==="("){const v=expr();if(next()!==")")throw new Error("paren");return v}if(t&&/^\d/.test(t))return parseNum(t);throw new Error("syntax")}
+  try{const v=expr();return i===tk.length?v:null}catch(e){return e.message==="div0"?{err:true}:null}
+}
+const fmtR=v=>v.d===1n?String(v.n):v.n+"/"+v.d;
+function decR(v){
+  const ng=v.n<0n,n=ng?-v.n:v.n,sc=10n**6n,q=(n*sc*2n+v.d)/(v.d*2n);
+  const fp=String(q%sc).padStart(6,"0").replace(/0+$/,"");
+  let d=v.d;while(d%2n===0n)d/=2n;while(d%5n===0n)d/=5n;
+  return{text:(ng?"-":"")+q/sc+(fp?"."+fp:""),approx:d!==1n};
+}
+function mixedR(v){const ng=v.n<0n,n=ng?-v.n:v.n,w=n/v.d,r=n%v.d;return(r===0n||w===0n)?null:(ng?"-":"")+w+" "+r+"/"+v.d}
+const LBL={en:{frac:"As a fraction",div:"As a division",same:"These are the same number",simp:"simplifies to",ans:"Answer",zero:"Division by zero is undefined",approx:"\u2248",simp2:"Simplify both sides",move:"Variable terms on the left, numbers on the right",divby:"Divide both sides by",none:"No solution",all:"Every number is a solution"},
+           uk:{frac:"\u042f\u043a \u0434\u0440\u0456\u0431",div:"\u042f\u043a \u0434\u0456\u043b\u0435\u043d\u043d\u044f",same:"\u0426\u0435 \u043e\u0434\u043d\u0435 \u0439 \u0442\u0435 \u0441\u0430\u043c\u0435 \u0447\u0438\u0441\u043b\u043e",simp:"\u0441\u043f\u0440\u043e\u0449\u0443\u0454\u0442\u044c\u0441\u044f \u0434\u043e",ans:"\u0412\u0456\u0434\u043f\u043e\u0432\u0456\u0434\u044c",zero:"\u0414\u0456\u043b\u0438\u0442\u0438 \u043d\u0430 \u043d\u0443\u043b\u044c \u043d\u0435 \u043c\u043e\u0436\u043d\u0430",approx:"\u2248",simp2:"Спрощуємо обидві частини",move:"Змінна — уліво, числа — управо",divby:"Ділимо обидві частини на",none:"Розв’язків немає",all:"Будь-яке число є розв’язком"}};
+// a lone "a/b" (or a \u00f7 b): show BOTH readings
+function loneFraction(q,sl){
+  const m=q.replace(/[=?\s]+$/,"").replace(/\u00f7/g,"/").match(/^\s*(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if(!m)return null;
+  const L=LBL[sl]||LBL.en,v=exactEval(q);
+  if(!v)return null;if(v.err)return L.zero;
+  const dc=decR(v),a=m[1],b=m[2],red=fmtR(v),mx=mixedR(v);
+  let l1=`1. ${L.frac}: ${a}/${b}`+(red!==`${a}/${b}`?` ${L.simp} ${red}`:"")+(mx?` = ${mx}`:"");
+  const eq=dc.approx?L.approx:"=";
+  let l2=`2. ${L.div}: ${a} \u00f7 ${b} ${eq} ${dc.text}`;
+  return `${l1}\n${l2}\n${L.same}.\n${L.ans}: ${red}`+(v.d===1n?"":` ${eq} ${dc.text}`);
+}
+// --- Clean-up: turn any LaTeX/markdown the AI sends into plain readable math ---
+function cleanMath(t){
+  let s=String(t);
+  s=s.replace(/\\[dt]?frac\s*(\d)\s*(\d)/g,"$1/$2");
+  for(let k=0;k<4;k++)s=s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(m,a,b)=>/^[\w.\-]+$/.test(a)&&/^[\w.]+$/.test(b)?a+"/"+b:"("+a+")/("+b+")");
+  const SY={Rightarrow:"\u21d2",rightarrow:"\u2192",Leftrightarrow:"\u21d4",times:"\u00d7",cdot:"\u00b7",div:"\u00f7",pm:"\u00b1",leq:"\u2264",le:"\u2264",geq:"\u2265",ge:"\u2265",neq:"\u2260",ne:"\u2260",approx:"\u2248",infty:"\u221e",pi:"\u03c0",circ:"\u00b0",qquad:"  ",quad:" ",ldots:"\u2026",dots:"\u2026",Longrightarrow:"\u21d2",longrightarrow:"\u2192",implies:"\u21d2",Longleftrightarrow:"\u21d4",iff:"\u21d4",to:"\u2192",alpha:"\u03b1",beta:"\u03b2",gamma:"\u03b3",delta:"\u03b4",Delta:"\u0394",theta:"\u03b8",lambda:"\u03bb",mu:"\u03bc",sigma:"\u03c3",phi:"\u03c6",omega:"\u03c9",Omega:"\u03a9",sum:"\u2211",int:"\u222b",in:"\u2208",cup:"\u222a",cap:"\u2229",forall:"\u2200",exists:"\u2203",therefore:"\u2234",because:"\u2235",degree:"\u00b0"};
+  s=s.replace(/\\sqrt\s*\{([^{}]*)\}/g,"\u221a($1)").replace(/\\sqrt\s*(\w+)/g,"\u221a$1")
+   .replace(/\\(?:text|mathrm|mathbf|operatorname|boxed|mathit|textbf)\s*\{([^{}]*)\}/g,"$1")
+   .replace(/\\left|\\right/g,"").replace(/\\[()\[\]]/g,"").replace(/\$+/g,"")
+   .replace(/\\([A-Za-z]+)/g,(m,n)=>n in SY?SY[n]:n)
+   .replace(/\\[,;! ]/g," ").replace(/\\%/g,"%");
+  const SUP="\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079";
+  s=s.replace(/\^\{(\d)\}/g,(m,d)=>SUP[d]).replace(/\^(\d)(?!\d)/g,(m,d)=>SUP[d])
+   .replace(/\^\{([^{}]+)\}/g,"^($1)").replace(/_\{([^{}]*)\}/g,"_$1").replace(/[{}]/g,"")
+   .replace(/\*\*|__/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^\s*[*\u2022]\s+/gm,"- ")
+   .replace(/[ \t]+\n/g,"\n").replace(/(\S)[ \t]{2,}/g,"$1 ").replace(/\n{3,}/g,"\n\n");
+  return s.trim();
+}
+// --- Local solver for one-variable linear equations (exact, free, works offline) ---
+function linearSolve(q,sl){
+  let s=q.replace(/[?\s]+$/,"").replace(/[\u00d7\u00b7]/g,"*").replace(/\u00f7/g,"/").replace(/[\u2212\u2013]/g,"-").replace(/\s+/g,"").toLowerCase();
+  if((s.match(/=/g)||[]).length!==1||!/^[\d+\-*\/().a-z=]+$/.test(s))return null;
+  const vars=[...new Set(s.match(/[a-z]/g)||[])];
+  if(vars.length!==1)return null;
+  const v=vars[0],tk=s.match(/\d+(?:\.\d+)?|[a-z]|[-+*\/()=]/g);
+  if(!tk||tk.join("")!==s)return null;
+  const T=[];                                   // insert implicit multiplication: 2x, 3(x+1), (x+1)(x-1)
+  tk.forEach((t,i)=>{const p=tk[i-1];if(p&&(/^[\d.]+$/.test(p)||p===v||p===")")&&(t===v||t==="("||/^\d/.test(t))&&!(/^\d/.test(p)&&/^\d/.test(t)))T.push("*");T.push(t)});
+  const eq=T.indexOf("=");if(eq<1||eq===T.length-1)return null;
+  const L=T.slice(0,eq),Rt=T.slice(eq+1);
+  const Z=R(0n),lin=(a,b)=>({a,b}),addL=(x,y)=>lin(R(x.a.n*y.a.d+y.a.n*x.a.d,x.a.d*y.a.d),R(x.b.n*y.b.d+y.b.n*x.b.d,x.b.d*y.b.d));
+  const negL=x=>lin({n:-x.a.n,d:x.a.d},{n:-x.b.n,d:x.b.d}),sc=(x,c)=>lin(R(x.a.n*c.n,x.a.d*c.d),R(x.b.n*c.n,x.b.d*c.d));
+  function side(tt){
+    let i=0;const peek=()=>tt[i],next=()=>tt[i++];
+    function ex(){let r=tm();while(peek()==="+"||peek()==="-"){const o=next(),y=tm();r=addL(r,o==="+"?y:negL(y))}return r}
+    function tm(){let r=un();while(peek()==="*"||peek()==="/"){const o=next(),y=un();
+      if(o==="*"){if(r.a.n!==0n&&y.a.n!==0n)throw new Error("nl");r=r.a.n!==0n?sc(r,y.b):sc(y,r.b)}
+      else{if(y.a.n!==0n)throw new Error("nl");if(y.b.n===0n)throw new Error("div0");r=sc(r,R(y.b.d,y.b.n))}}return r}
+    function un(){if(peek()==="-"){next();return negL(un())}if(peek()==="+"){next();return un()}return at()}
+    function at(){const t=next();if(t==="("){const r=ex();if(next()!==")")throw new Error("p");return r}if(t===v)return lin(R(1n),Z);if(t&&/^\d/.test(t))return lin(Z,parseNum(t));throw new Error("syn")}
+    const r=ex();if(i!==tt.length)throw new Error("syn");return r;
+  }
+  let l,r;try{l=side(L);r=side(Rt)}catch(e){return e.message==="div0"?(LBL[sl]||LBL.en).zero:null}
+  const lb=LBL[sl]||LBL.en,fa=x=>{const f=fmtR(x);return x.d===1n?f:"("+f+")"};
+  const term=a=>a.n===1n&&a.d===1n?v:a.n===-1n&&a.d===1n?"-"+v:fa(a)+v;
+  const show=x=>{const p=[];if(x.a.n!==0n)p.push(term(x.a));if(x.b.n!==0n||!p.length)p.push(fmtR(x.b));return p.join(" + ").replace(/\+ -/g,"- ")};
+  const A=R(l.a.n*r.a.d-r.a.n*l.a.d,l.a.d*r.a.d),C=R(r.b.n*l.b.d-l.b.n*r.b.d,r.b.d*l.b.d);
+  if(A.n===0n)return `1. ${lb.simp2}: ${show(l)} = ${show(r)}\n2. ${C.n===0n?lb.all:lb.none}\n${lb.ans}: ${C.n===0n?lb.all:lb.none}`;
+  const sol=R(C.n*A.d,C.d*A.n),dc=decR(sol),eqs=dc.approx?"\u2248":"=";
+  return `1. ${lb.simp2}: ${show(l)} = ${show(r)}\n2. ${lb.move}: ${term(A)} = ${fmtR(C)}\n3. ${lb.divby} ${fmtR(A)}: ${v} = ${fmtR(sol)}\n${lb.ans}: ${v} = ${fmtR(sol)}`+(sol.d===1n?"":` ${eqs} ${dc.text}`);
+}
+// --- "Step by Step" mode: an AI model solves the question instead of translating it ---
+const SOLVE_PROMPT="You write solutions that a student can copy straight into their work. Use exactly this format. First a line starting with 'Given:' that restates what must be found. Then numbered steps: each step is one short sentence saying what is done and why, followed on the next line by the resulting equation indented with two spaces. If the problem has a range or interval (for example 0 < x < 2π), add a step that applies it. Finish with a line starting with 'Answer:' that gives the exact result(s) (fractions, √, π, arccos(...) and so on) and, in brackets, a decimal approximation when it helps. At most 8 steps. Plain text only: NEVER use LaTeX or markdown (no backslash commands, no $, no ** or #); write math with ordinary symbols such as × ÷ √ ² π and fractions like 3/2. Reply in the same language as the question. A slash \"/\" can be a fraction (2/3 = two thirds) or a division (6/2 = 6 divided by 2): decide from context and, when it matters, say in the Given line which reading you use (for example 1/2x means (1/2)·x). Treat ÷ as division, * and × as multiplication, ^ as a power. Keep fractions exact and simplified.";
+async function solveGemini(q,key,signal){
+  let last;
+  for(const m of ["gemini-3.8-flash","gemini-3.5-flash-lite"]){
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",signal,
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:SOLVE_PROMPT}]},contents:[{role:"user",parts:[{text:q}]}],generationConfig:{temperature:0.2}})});
+    if(r.status===404||r.status===429||r.status===503){last=new Error("Gemini HTTP "+r.status+(r.status===429?" (free limit, wait a minute)":""));continue}
+    if(!r.ok)throw new Error("Gemini HTTP "+r.status+(r.status===429?" (free limit, wait a minute)":r.status===400||r.status===403?" (check your API key)":""));
+    const d=await r.json();
+    const t=(((d.candidates||[])[0]||{}).content||{}).parts;
+    const text=(t||[]).map(x=>x.text||"").join("").trim();
+    if(!text)throw new Error("Gemini returned no answer");
+    return text;
+  }
+  throw last||new Error("Gemini failed");
+}
+async function solvePollinations(q,signal){
+  const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",signal,headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"openai",messages:[{role:"system",content:SOLVE_PROMPT},{role:"user",content:q}]})});
+  if(!r.ok)throw new Error("Pollinations HTTP "+r.status);
+  const d=await r.json(),text=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+  if(!text)throw new Error("Pollinations returned no answer");
+  return text.trim();
+}
+async function solveText(q,sl,signal){
+  const lone=loneFraction(q,sl);
+  if(lone)return lone;                       // "2/3": answered locally, both readings, exact
+  const lin=linearSolve(q,sl);if(lin)return lin;   // "2x-3=0": solved locally, exact
+  const ex=exactEval(q);
+  if(ex&&ex.err)return(LBL[sl]||LBL.en).zero;
+  let ask=q,fallback="";
+  if(ex){const dc=decR(ex);fallback=(LBL[sl]||LBL.en).ans+": "+fmtR(ex)+(ex.d===1n?"":" \u2248 "+dc.text);
+    ask=q+"\n\n(Calculator check: the exact value is "+fmtR(ex)+" = "+dc.text+". Your final answer must match it.)"}
+  let key="";try{key=localStorage.getItem("gt_key")||""}catch(e){}
+  const tries=[];
+  if(key)tries.push(()=>solveGemini(ask,key,signal));
+  tries.push(()=>solvePollinations(ask,signal));   // keyless backup
+  let err;
+  for(const t of tries){
+    try{return cleanMath(await t())}catch(e){if(e.name==="AbortError")throw e;err=e}
+  }
+  if(fallback)return fallback;               // pure arithmetic still works offline
+  throw new Error((key?err.message:"no free AI is reachable without a key")+". Tip: click the \u2699 icon (top right) and paste a free Gemini key from aistudio.google.com/apikey");
+}
+async function translateText(q,sl,tl,signal){
+  if(tl==="solve")return{text:await solveText(q,sl,signal)};
+  try{return await viaGoogle(q,sl,tl,signal)}
+  catch(e){if(e.name==="AbortError")throw e;return await viaMyMemory(q,sl,tl,signal)}
+}
+async function run(force){
+  const q=$("src").value.trim();
+  $("clear").classList.toggle("hid",!q);$("listenSrc").classList.toggle("hid",!q);
+  $("count").textContent=q?q.length+" / 1,000":"";
+  clearTimeout(timer);if(ctrl)ctrl.abort();
+  if(!q){show("");return}
+  if(dst==="solve"&&!force){show("");if(!hinted){hinted=true;toast("Press Enter to get the step-by-step solution")}return}
+  timer=setTimeout(async()=>{
+    const mode=dst==="solve"?"solve":"",key=src+"|"+dst+"|"+q;
+    if(cache[key]){show(cache[key],mode);return}
+    if(mode){const o=$("out");o.textContent="Solving\u2026";o.className="out ph solve";$("outBar").classList.add("hid")}
+    ctrl=new AbortController();
+    try{
+      const out=await translateText(q,src,dst,ctrl.signal);
+      cache[key]=out.text;show(out.text,mode);remember(q,out.text);
+      if(src==="auto"&&out.detected&&out.detected!==detected){detected=out.detected;chips("src")}
+    }catch(e){
+      if(e.name==="AbortError")return;
+      show("Couldn't translate: "+e.message+". Check your internet connection, or try again in a minute.","err");
+    }
+  },force?0:350);
+}
+function remember(q,t){
+  const h=store.history,top=h[0];
+  if(top&&top.d===dst&&(q.startsWith(top.q)||top.q.startsWith(q)))h.shift();
+  h.unshift({s:src,d:dst,q,t});h.length=Math.min(h.length,30);persist();if(view==="history")renderList();
+}
+const isSaved=()=>store.saved.some(i=>i.q===$("src").value.trim()&&i.d===dst);
+function updateStar(){$("starIcon").innerHTML=isSaved()?'<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>':'<path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/>'}
+$("star").onclick=()=>{
+  if(!translated)return;const q=$("src").value.trim();
+  const i=store.saved.findIndex(x=>x.q===q&&x.d===dst);
+  if(i>-1)store.saved.splice(i,1);else{store.saved.unshift({s:src,d:dst,q,t:translated});toast("Translation saved")}
+  persist();updateStar();if(view==="saved")renderList();
+};
+function renderList(){
+  const L=$("list"),items=store[view]||[];L.innerHTML="";
+  if(!items.length){L.innerHTML='<div class="empty">'+(view==="history"?"No translation history yet":"No saved translations yet")+"</div>";return}
+  items.forEach(it=>{const b=document.createElement("button");b.className="li";
+    const s=document.createElement("small");s.textContent=LANGS[it.s]+" \u2192 "+LANGS[it.d];
+    const a=document.createElement("b");a.textContent=it.q;const t=document.createElement("div");t.textContent=it.t;t.style.color="var(--ph)";
+    b.append(s,a,t);
+    b.onclick=()=>{src=it.s;dst=it.d;[["src",src],["dst",dst]].forEach(([sd,c])=>{const l=SIDES[sd].list();if(c!=="auto"&&!l.includes(c)){l.unshift(c);l.length=sd==="src"?3:4}});$("src").value=it.q;grow();chips("src");chips("dst");run();scrollTo({top:0,behavior:"smooth"})};
+    L.appendChild(b)});
+}
+function toggleView(v){view=view===v?"":v;$("qHist").classList.toggle("on",view==="history");$("qSaved").classList.toggle("on",view==="saved");if(view)renderList();else $("list").innerHTML=""}
+$("qHist").onclick=()=>toggleView("history");$("qSaved").onclick=()=>toggleView("saved");
+
+function grow(){const t=$("src");t.style.height="auto";t.style.height=Math.max(96,t.scrollHeight)+"px"}
+$("src").addEventListener("input",()=>{grow();run()});
+$("src").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&dst==="solve"){e.preventDefault();run(true)}});
+$("clear").onclick=()=>{$("src").value="";grow();run();$("src").focus()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(translated);toast("Translation copied")}catch(e){toast("Couldn't copy")}};
+function speak(t,l){if(!t||!("speechSynthesis" in window))return toast("Speech isn't supported in this browser");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VOICE[l]||"en-US";speechSynthesis.speak(u)}
+$("listenSrc").onclick=()=>speak($("src").value,src==="auto"?"en":src);
+$("listenDst").onclick=()=>speak(translated,dst==="solve"?(src==="auto"?"en":src):dst);
+$("mic").onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return toast("Voice input needs Chrome, Edge or Safari");
+  const r=new SR();r.lang=VOICE[src]||"en-US";toast("Listening\u2026");
+  r.onresult=e=>{$("src").value=e.results[0][0].transcript;grow();run()};
+  r.onerror=()=>toast("Couldn't hear anything");r.start();
+};
+$("settings").onclick=()=>{
+  let cur="";try{cur=localStorage.getItem("gt_key")||""}catch(e){}
+  const v=prompt("Optional: paste a free Gemini API key (aistudio.google.com/apikey) for reliable step-by-step answers. Stored only in this browser. Leave empty to remove.",cur);
+  if(v===null)return;
+  try{v.trim()?localStorage.setItem("gt_key",v.trim()):localStorage.removeItem("gt_key");toast(v.trim()?"Key saved":"Key removed")}catch(e){toast("Couldn't save the key")}
+};
+const root=document.documentElement;
+root.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+$("theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark"};
+chips("src");chips("dst");$("src").focus();
+</script>
+</body>
+</html>
